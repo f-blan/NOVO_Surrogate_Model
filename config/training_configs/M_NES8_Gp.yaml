@@ -1,0 +1,68 @@
+method: grid
+metric:
+  goal: minimize
+  name: val/val_loss
+
+parameters:
+  aug_str:
+    values: ['']
+
+  batch_size:
+    value: 4
+
+  bin_strat:
+    value: phits_logfull_
+
+  epochs:
+    value: 200
+
+  f_modes_e:
+    values: [10]
+  
+  f_modes_r:
+    values: [8]
+
+  f_modes_t:
+    values: [8]
+
+  het_impl:
+    values: [c_wet]
+
+  hidden_channels:
+    values: [64]
+
+  input_folder:
+    value: ./data/NES8/
+
+  lr:
+    values: [0.001]
+
+  model:
+    value: hts_3dfno
+
+  model_scope:
+    value: pdf
+
+  norm_strat:
+    values: [max]
+    
+  preproc_str:
+    values: ['']
+
+  scope:
+    value: model
+    
+  std_strat:
+    values: ['']
+
+  train_loss:
+    values: [mae]
+
+  train_modality:
+    values: ['standard']
+
+  use_mlp:
+    value: true
+  
+  wet_step:
+    values: [10]

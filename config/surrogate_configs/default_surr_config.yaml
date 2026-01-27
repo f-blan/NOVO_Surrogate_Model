@@ -1,0 +1,32 @@
+method: grid
+metric: 
+  name: val/val_loss
+  goal: minimize
+  
+parameters:  
+  input_folder:
+    value: ./data/ES8
+
+  bin_strat:
+    value: phits_logfull_
+
+  model_folder:
+    values: ['./logs/']
+  
+  scope:
+    value: 'surrogate'
+
+  surr_all:
+    value: True
+
+  mode:
+    values: ['prop']
+  
+  start:
+    values: ['start']
+
+  cur_exp:
+    value: 'pdf_reconstruct'
+  
+  plot_order:
+    values: ['linspaced']

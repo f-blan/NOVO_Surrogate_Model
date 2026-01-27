@@ -1,0 +1,162 @@
+##### DATA FILES MANAGEMENT #####
+data_path_local: ./                                             # Base path of all datasets when working in local (laptop)    
+data_path_cluster: /home/projects/novo_data                     # Base path of all datasets when working in the cluster 
+input_folder : ./data/phits_1d_heterogeneous/                   # Location of the main proton data within the base path
+neutron_input_folder: ./data/phits_1d_heterogeneous/            # Location of the main neutron data within the base path
+neutrons_1e9_folder: ./data/phits_1d_heterogeneous_linE9        # Location of the 1E9 neutron data within the base path
+secondary_test_folder: ''                                       # Location of the test folder containing data to do testing on. Deprecated, set automatically to neutrons_1e9_folder atruntime
+ds_1e9: ''                                                      # Location of the test folder with 1E9 data, used by the integrated surrogate
+
+bin_strat: phits_mean_                                          # Name of the bin strat for the proton data
+secondary_bin_strat: n_phits_                                   # Name of the bin strat for the neutron/gamma data
+
+##### DATA CONSTANTS #####
+n_primaries: 100000000                                          # Number of primaries for the current execution
+
+tensor_shapes:                                                  # Shape of loaded PDF tensors. [Z, R, E, Theta]. Moved to consts/misc.py and mostly deprecated
+    e_mean_: [40, 30, 25, 82]
+    full_norm_: [40,60,25, 82]
+    hunter_cur_: [60, 250, 15, 82]
+    hunter_alt_: [30, 250, 30, 82]
+    phits_mean_: [30, 30, 15, 800]
+    n_phits_: [30, 125, 30, 800]
+    phits_full_: [30, 250, 15, 800]
+    phits_logfull_: [30, 250, 30, 800]
+    hn_phits_: [30, 125, 30, 800]
+    n_logphits_: [30, 125, 30, 800]
+    hnj_phits_: [30, 125, 30, 800]
+
+dim_ranges:                                                     # Dimension ranges of the PDF space. [R, E, Theta, Z]. Moved to consts/misc.py and mostly deprecated
+    e_mean_: [[0, 20], [0, 0], [0, 25], [0, 400]]
+    full_norm_: [[0, 0], [0, 0], [0, 0], [0, 400]]
+    hunter_cur_: [[0, 60], [0, 250], [0, 15], [0, 400]]
+    hunter_alt_: [[0, 30], [0, 250], [0, 30], [0, 400]]
+    phits_mean_: [[0, 60], [0, 0], [0, 30], [0, 400]]
+    n_phits_: [[0, 60], [0, 125], [0, 30], [0, 400]]
+    phits_full_: [[0, 60], [0, 250], [0, 30], [0, 400]]
+    phits_logfull_: [[0, 95], [0, 250], [0, 58], [0, 400]]
+    hnj_phits_: [[0, 45], [0, 250], [0, 180], [0, 400]]
+
+##### DATA RUNTIME MANAGEMENT #####                                       
+norm_strat: 'max'                                               # Normalization mode for the torch tensors when loaded. Among ['pdf', 'max', '']
+preproc_str : '_rb_'                                            # Radial normalization mode. Turns the tensors into flux rather than absolute counts. Among ['_rb_', '_rba_', '']
+std_strat: ''                                                   # Further normalization only performed at runtime before being fed to models. Among ['ugauss', '']
+use_neutron_shape: True                                         # Resize proton PDFs to fit in neutron PDFs' shapes rather than the opposite
+
+save_add_inps: True                                             # Save datasets in compact dataframe forms. For pdfs, only statistical moments are retained. Performed at loading time of datasets
+keep_in_memory: y                                               # Keep the datasets in memory or read at runtime for every access. Runtime reading is not implemented
+aug_str: ''                                                     # Set augmentation to be performed at runtime. Either empty or '_gb_' for gaussian blur
+num_workers: 0                                                  # Number of workers in torch DataLoaders. Not time-dominant
+
+post_range_data_fetch: false                                    # In IntegratedSurrogate, perform evaluation also on tensors beyond range (unimplemented)
+inference_save_mode: 'dummy'                                    # In the inference-only mode of the IntegratedSurrogate, choose whether to store properly outputs or in a simple form
+sigma : 0.4                                                     # Standard deviation of gaussian blur augmentation kernel
+kernel_size: 3                                                  # Size in bins of the gaussian blur augmentation kernel
+
+##### EXECUTION MANAGEMENT #####
+scope: 'model'                                                  # Define purpose of the run. Among ['model', 'surrogate', 'surrogate_integrated'] for training, surrogate evaluation and whole multi-model integration
+
+mode: prop                                                      # When scope is surrogate, set whether the run will have recursive propagation for the proton task or not
+model_folder: './logs/debug_xgb_rb'                             # When scope is surrogate, set where the model weights and metadata can be found
+start: 'start'                                                  # Starting point for surrogate simulations. Among ['start', 'half']
+save_anyway: true                                               # When running a sweep, save models and metadata also for sub optimal models
+
+default_surr_config: ./config/surrogate_configs/default_surr_config.yaml # Location of default surrogate sweep config. Used to perform surrogate tests right after training. Don't change.
+surr_int_only: false                                            # Set to true when doing surrogate evaluation for an intensity-only, no pdf model. GT pdf data is provided as input
+quick_mode: 'n'                                                 # Quick mode for surrogate evaluation. Only the plots on the returned dataframe are computed
+do_stabilize: False                                             # During surrogate evaluation for protons, set whether the PDFs should be stabilized with normalizations among different recursive predictions
+
+surr_all: False                                                 # When scope is surrogate, set whether to evaluate all between propagation from start, propagation from half, and no propagation. 
+model_scope: 'pdf'                                              # Defines what the model is meant to do. Among ['pdf', 'pdf_mean', pdf_mean_int]. Mostly deprecated
+
+exp_type: pdf_reconstruct                                       # Type of experiment to perform. Deprecated, keep to pdf_reconstruct
+cur_exp: 'pdf_reconstruct'                                      # Type of code currently in execution. Mostly deprecated, changed at runtime for folder naming
+
+eval_pdfs: True                                                 # In integration surrogate, specify whether to evaluate the PDF task, or only to evaluate the intensity one
+
+inference_maxlen: 5                                             # How many layers to simulate at most in inference mode
+
+##### PLOT UTILITIES #####
+log_recon: y                                                    # Log reconstruction 3D tensors in Reducer models. Execution time is non-negligible
+n_logs: 2                                                       # Maximum number of frames to plot in Surrogate models operation. Can dominate runtime
+plot_order: 'linspaced'                                         # Policy for plotting frames in surrogate testing. Among ['linspaced', 'outliers', 'random']
+frames_surfaces: False                                          # Specify whether plots of each 3D PDF should be done only surfaces (svg allowed) or also with scatter points (only png)
+
+##### MODEL MANAGEMENT #####
+
+model: ts_xgbn                                                  # Model to be trained. Can be heterogeneous ('h' prepended) or for neutrons ('n' postpended) Among:
+                                                                    # ts_3dfno (FNO stepper)
+                                                                    # prd_int (Stats regressor for intensity prediction)
+                                                                
+train_modality: 'standard'                                      # How training is performed:
+                                                                    # standard: tensors are loaded and forwarded normally
+                                                                    # multi-step: model is trained for one-step ahead, but performs several recursive predictions before loss.backward
+                                                                    # wet_training: indirectly set (see: het_impl). Models are trained for single-step, multiple-layer predictions handling varying amounts of layers at a time through WET summing
+                                                                # When train_modality is 'wet_training', this is the maximum amount of layers in the future the model will predict. Affects size of training data
+
+het_impl: ''                                                    # How the CT number is forwarded through the models. Mostly related to the deep models. Among
+                                                                    # c_ct (the ct numbers for all layers to be predicted are stacked along the channel dimension)
+                                                                    # c_ctd (the ct numbers and the material densities for all layers to be predicted are stacked along the channel dimension)
+                                                                    # c_wet (the ct numbers are turned to water equivalent thickness and summed based on the current horizon to be predicted. Changes training modality)
+train_msteps: 1                                                 # Amount of recursive forwards before loss computation and loss.backward call. Typically 1, unless in multi-step training mode
+
+ct_weight: False                                                # Weight loss functions by the CT value
+patiences: [5, 10]                                              # Patiences during DL training. First element is the patience for learning rate step, second is for early stopping
+lr: 0.01                                                        # Learning Rate
+epochs: 1                                                       # Maximum Amount of epochs for training
+prop_period: 1                                                  # Epoch interval where propagation evaluation on the validation set is perform. Can dominate runtime.
+train_loss: 'mae'                                               # Train loss for deep models. Among ['mae']
+batch_size: 2                                                   # Batch Size
+
+wet_step: 1                                                     # Sets how many steps the model can predict over at most (q_max in the paper)
+
+### MODEL SPECIFIC ARGS ###
+
+## Deep FNOs ##
+use_mlp: True                                                   # Use channel-wise MLP within the FNO blocks
+f_modes_r: 2                                                    # Amount of FFT modes to keep along the Radius dimension
+f_modes_e: 2                                                    # Amount of FFT modes to keep along the Energy dimension
+f_modes_t: 1                                                    # Amount of FFT modes to keep along the Theta dimension
+lift_channels: 256                                              # Number of lifting channels in the inner lifting layer
+lifting_channel_ratio: 2                                        # Ratio of the lifting channels with respect to the number of hidden channels (might change between neuralop versions)
+proj_ratio: 4                                                   # Number of projection channels in the inner projection layer with respect to the input projection channels
+projection_channels: 256                                        # Number of lifting channels in the inner lifting layer. Both this and the above argument are available from the library, but they are the same thing
+out_channels: 1                                                 # This is the amount of future layers that need to be predicted. Predictions are stacked in the output along channel dimension
+hidden_channels: 16                                             # Channel dimension between the FNO blocks
+domain_padding: 0.078125                                        # Domain padding to enforce non-stationarity
+domain_padding_mode: 'one-sided'                                # Modality on how to introduce domain padding
+positional_embedding: null                                      # Whether to add positional embeddings or not to the inputs
+
+in_channels: 1                                                  # This is the amount of lags fed as input along the channel dimension. Deprecated
+
+time_lag_degree: 1                                              # How many lags to keep in the input channels. Deprecated
+
+## Reduction Steppers ## (Mostly deprecated alternative to the FNO steppers)
+meanint_predictor: 'default'                                    # Set whether mean/intensity prediction is also done by the core stepper or if it's from a separate model. Among ['default', 'separate']
+s_norm: False                                                   # Normalize the reduced coefficient before forwarding them through the models
+modes_e: 2                                                      # Exponent of power of 2 of the maount of basis functions to keep in latent space
+n_trees: 2                                                      # Number of trees of the XGB stepper. Also used for stats regressors
+max_depth: 2                                                    # Maximum depth of the trees of the XGB stepper. Also used for stats regressors
+multi_strategy: 'multi_output_tree'                             # XGB argument for multi-label regression. Sets whether to share parts of the tree for multiple outputs
+
+## StatsRegressors ## (Shallow regressors aimed at predicting intensity values)
+meanint_style: 'relative'                                       # Regression labelling style. Can be absolute number or relative with respect to input intensity
+meanint_model: lin_krr                                          # Model type performing regression. Among ['lin_krr', 'rbf_krr', 'rf', 'xgb']
+meanint_k_best: all                                             # Amount of features to keep from feature selection. Implemented as KBest from sklearn
+use_input_int: false                                            # Use the input intensity as a feature. Mostly unused.
+primary_intensity: 100000000                                    # Primary intensity used during Surrogate evaluation
+par_index: 0                                                    # Set which set of hyperparameters for the chosen meanint_model to use during training. See BaseStatsPredictor
+dilate_mode: 'log'                                              # Mathematical transformation to be performed to the labels. Among: ['log', 'neglog', 'logit', 'arcsin', 'quantile']
+step_size: 0                                                    # How many layers in the future the model is meant to predict. Affects size of training dataset.
+use_proton_feats: true                                          # For neutron instensity regressor, use the exiting proton beam PDFs as features rather than neutron ones 
+multi_mode: ''                                                  # In case of a step size > 0, choose how material composition features from multiple layers are combined. Among ['avg_ct', 'keep_ct', 'wet']
+int_rnormed: false                                              # Whether the statistical moments are computed on the radial-normed (flux) pdfs or the absolute counts
+
+max_horizon: 5                                                  # Maximum horizon for unimplemented/deprecated subclass using darts library (MSHetRegressor)
+int_lags: 1                                                     # Number of lags fed as input for unimplemented/deprecated subclass using darts library (MSHetRegressor)
+
+##### WANDB CONSTANTS #####
+sweep_count: 2                                                  # Maximum number of runs for the current sweep. Proper management of this should be done in sweep configs.
+max_wandb_logs: 100                                             # In the basic test, this is the number of predictions from the test set that are logged in the wandb server
+
+#################

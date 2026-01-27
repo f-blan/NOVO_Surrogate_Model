@@ -1,0 +1,75 @@
+method: grid
+metric:
+  goal: minimize
+  name: val/val_loss
+  
+parameters:
+
+  bin_strat:
+    value: phits_logfull_
+
+  custom_support:
+    values: [[1,0,0,1,0,0,0,1,0,0,0]]
+    
+  dilate_mode:
+    values: ['neglog', 'logit']
+
+  input_folder:
+    value: ./data/NES8/
+
+  int_rnormed:
+    values: [false]
+
+  lr:
+    values: [0.1, 0.01]
+
+  max_depth:
+    values: [5]
+  
+  meanint_k_best:
+    values: [all]
+
+  meanint_model:
+    value: xgb
+
+  meanint_style:
+    values: ['relative']
+
+  min_samples_leaf:
+    values: [1]
+
+  min_samples_split:
+    values: [8]
+
+  model:
+    value: hprd_int
+
+  model_scope:
+    value: pdf
+
+  multi_mode:
+    values: [wet]
+
+  n_trees:
+    values: [512, 256]
+
+  norm_strat:
+    values: [max]
+
+  preproc_str:
+    values: ['']
+
+  scope:
+    value: model
+
+  std_strat:
+    values: ['']
+
+  step_size:
+    values: [25]
+
+  surr_int_only:
+    value: true
+    
+  use_mlp:
+    value: true

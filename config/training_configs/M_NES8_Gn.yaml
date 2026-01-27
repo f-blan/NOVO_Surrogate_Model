@@ -1,0 +1,78 @@
+method: grid
+metric: 
+  name: val/val_loss
+  goal: minimize
+
+parameters:
+  f_modes_r:
+    values: [10]
+  
+  f_modes_e:
+    values: [8]
+  
+  f_modes_t:
+    values: [6]
+
+  lr:
+    values: [0.001]
+
+  train_loss:
+    values: ['mae']
+
+  hidden_channels:
+    values: [16]
+
+  model:
+    value: 'hts_3dfnon'
+
+  het_impl:
+    values: ['c_ct']
+
+  input_folder:
+    value: ./data/NES8/
+
+  neutron_input_folder:
+    value: ./data/NES8/
+
+  secondary_test_folder: 
+    value: ./data/NES8/
+
+  bin_strat:
+    value: phits_logfull_
+
+  secondary_bin_strat:
+    values: ['hn_phits_']
+  
+  ct_weight:
+    values: [false]
+
+  norm_strat:
+    values: ['max']
+
+  std_strat:
+    values: ['']
+
+  epochs:
+    value: 200
+  
+  batch_size:
+    value: 4
+
+  aug_str:
+    values: ['_gb_']
+  
+  sigma: 
+    values: [0.4, 1.2]
+
+  preproc_str:
+    values: ['']
+
+  model_scope:
+    value: 'pdf'
+  
+  scope:
+    value: 'model'
+  
+  use_mlp:
+    value: True
+  

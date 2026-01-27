@@ -1,0 +1,50 @@
+method: grid
+metric: 
+  name: val/val_loss
+  goal: minimize
+  
+parameters:  
+  input_folder:
+    value: ./data/ES8/
+
+  neutron_input_folder:
+    value: ./data/ES8/
+
+  secondary_test_folder: 
+    value: ./data/ES9/
+  
+  ds_1e9:
+    value: ./data/ES9
+
+  integration_folder:
+    values: ['./logs/MES8']
+  
+  scope:
+    values: ['surrogate_integrated_inference']
+
+  eval_protons:
+    value: True
+  
+  eval_neutrons:
+    value: True
+  
+  eval_neutronsE9:
+    value: True
+  
+  eval_speed:
+    value: True
+
+  cur_exp:
+    value: 'pdf_reconstruct'
+  
+  plot_order:
+    values: ['linspaced']
+  
+  primary_intensity:
+    value: 100000000
+  
+  post_range_data_fetch: 
+    value: true
+  
+  do_stabilize:
+    values: [False]
